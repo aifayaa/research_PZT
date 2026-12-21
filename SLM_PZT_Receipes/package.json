@@ -1,9 +1,12 @@
 {
-  "dependencies": {
-    "axios": "^1.8.4",
-    "dotenv": "^16.4.7",
-    "hnswlib-node": "^3.0.0",
-    "mongodb": "^6.15.0",
-    "stream-json": "^1.9.1"
+  "name": "pzt-research-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -c tailwind.config.cjs -i pzt_experiment/web/styles.css -o pzt_experiment/web/assets/styles.css --minify",
+    "check": "node --check pzt_experiment/web/assets/app.js && node --check pzt_experiment/web/assets/admin.js && node --check pzt_experiment/web/assets/settings.js && node --check pzt_experiment/web/assets/cloud-client.js && node --check pzt_experiment/web/assets/icons.js && node --check pzt_experiment/web/assets/cloud-portal.js && node --check pzt_experiment/web/assets/operations.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
   }
 }

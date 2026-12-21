@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-normal;
+  }
+  h1:focus {
+    outline: none;
+  }
+  button,
+  input,
+  select,
+  textarea,
+  a {
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-moss;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: #276246;
+  }
+  button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  ::selection {
+    @apply bg-moss text-white;
+  }
+}
+@layer components {
+  .shell {
+    @apply max-w-6xl mx-auto px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-widest text-muted;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-3 bg-ink px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-moss;
+  }
+  .btn-secondary {
+    @apply bg-transparent border border-line text-ink hover:bg-pale;
+  }
+  .ui-action {
+    @apply inline-flex items-center gap-2;
+  }
+  .ui-icon {
+    @apply w-4 h-4 shrink-0;
+  }
+  body.decision-mode > header,
+  body.decision-mode > footer {
+    display: none;
+  }
+  body.decision-mode #main {
+    @apply py-6 sm:py-10;
+  }
+  .field {
+    @apply w-full min-h-12 border border-line bg-white px-3 py-3 text-ink;
+  }
+  .label {
+    @apply block text-sm font-medium mb-2;
+  }
+  .note {
+    @apply text-sm text-muted leading-relaxed;
+  }
+  .participant-row {
+    @apply min-w-0 border border-line bg-white p-4 sm:p-5 mb-4;
+  }
+  .journey-progress {
+    @apply grid grid-cols-2 sm:grid-cols-5 gap-x-3 gap-y-2 mb-7;
+  }
+  .journey-progress li {
+    @apply border-t-2 border-line pt-2 text-xs text-muted;
+  }
+  .journey-progress [aria-current="step"] {
+    @apply border-moss text-moss font-medium;
+  }
+  .recipe {
+    @apply min-w-0 border-t-2 border-ink pt-5;
+    overflow-wrap: anywhere;
+  }
+  .recipe h2 {
+    @apply text-3xl sm:text-4xl leading-tight mt-4 mb-6;
+  }
+  .recipe h3 {
+    @apply text-xl mt-7 mb-3;
+  }
+  .recipe ul {
+    @apply space-y-2 text-sm leading-relaxed;
+  }
+  .recipe ul li {
+    @apply border-b border-line pb-2;
+  }
+  .recipe ol {
+    @apply list-decimal pl-5 space-y-4 text-sm leading-relaxed;
+  }
+  .rating-grid {
+    @apply grid grid-cols-6 gap-2 mt-3;
+  }
+  .rating-option {
+    @apply relative cursor-pointer;
+  }
+  .rating-option input {
+    @apply absolute opacity-0 w-full h-full;
+  }
+  .rating-option span {
+    @apply flex min-h-14 items-center justify-center border border-line bg-white text-lg font-mono;
+  }
+  .rating-option input:checked + span {
+    @apply bg-moss border-moss text-white;
+  }
+  .rating-option input:focus-visible + span {
+    @apply outline outline-2 outline-offset-2 outline-moss;
+  }
+  .stage {
+    @apply flex items-center gap-2 py-4 border-t-2 border-line text-muted text-xs sm:text-sm;
+  }
+  .stage.active {
+    @apply border-moss text-moss font-bold;
+  }
+  .stage.complete {
+    @apply border-moss;
+  }
+  .result-button {
+    @apply w-full text-left border-b border-line py-4 px-2 hover:bg-pale transition-colors;
+  }
+  .result-button[aria-pressed="true"] {
+    @apply bg-pale border-l-4 border-l-moss;
+  }
+  .badge {
+    @apply inline-block border border-line px-2 py-1 font-mono text-xs;
+  }
+  .error {
+    @apply border-l-4 border-red-800 bg-red-50 px-4 py-3 text-sm text-red-900;
+  }
+  .reveal {
+    animation: reveal 0.25s ease-out;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

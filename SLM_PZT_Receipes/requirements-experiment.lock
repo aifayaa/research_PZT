@@ -1,0 +1,10 @@
+# Python 3.9 local compatibility / Python 3.11 CI. Model downloads are not needed
+# for experiment-only tests or serving a frozen pool. Full model tests need the
+# fixed local embedding snapshot and requirements-baseline.lock.
+numpy==1.26.4
+scipy==1.13.1
+fastapi==0.115.5
+starlette==0.41.3
+uvicorn==0.30.6
+pydantic==2.12.5
+httpx==0.27.2

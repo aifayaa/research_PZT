@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PZT · Préparer une expérience</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <script src="/assets/icons.js" defer></script>
+    <script src="/assets/settings.js" defer></script>
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only">Aller aux paramètres</a>
+    <header
+      class="shell flex flex-wrap items-center justify-between gap-4 py-6 border-b border-line"
+    >
+      <a href="/admin" class="font-mono text-lg"
+        >PZT <span class="text-moss">A → B</span></a
+      ><span class="eyebrow">Préparation des expériences</span
+      ><a href="/" class="text-sm underline">Ouvrir l’étude active ↗</a>
+    </header>
+    <main id="main" class="shell py-10 sm:py-14">
+      <section class="max-w-lg mx-auto">
+        <p class="eyebrow mb-5">Administration</p>
+        <h1 class="text-4xl mb-5">Votre protocole,<br />vos paires.</h1>
+        <p class="note mb-7">
+          Préparez un brouillon puis créez une version indépendante. Les
+          sessions commencées conservent leurs paires et leurs réglages.
+        </p>
+        <form id="login" class="space-y-4">
+          <label for="token" class="label">Clé privée de l’atelier</label
+          ><input
+            id="token"
+            class="field font-mono"
+            type="password"
+            minlength="32"
+            required
+            autocomplete="off"
+          />
+          <p class="note">
+            La clé se trouve dans le fichier admin_token.txt de l’atelier. Elle
+            n’est conservée que dans cette page.
+          </p>
+          <button class="btn w-full">Ouvrir les paramètres →</button>
+        </form>
+      </section>
+    </main>
+    <div id="error" class="shell pb-5" role="alert"></div>
+    <footer class="shell py-6 border-t border-line note">
+      Zone proximale de transférabilité · Une configuration personnalisée reste
+      exploratoire.
+    </footer>
+  </body>
+</html>

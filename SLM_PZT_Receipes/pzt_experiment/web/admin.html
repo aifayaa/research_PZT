@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PZT · Atelier de recherche</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="assets/icons.js" defer></script>
+    <script src="assets/admin.js" defer></script>
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:block focus:p-4"
+      >Aller à l’atelier</a
+    >
+    <header
+      class="shell flex flex-wrap items-center justify-between gap-4 py-6 border-b border-line"
+    >
+      <a href="admin" class="font-mono text-lg"
+        >PZT <span class="text-moss">A → B</span></a
+      ><span class="eyebrow">Atelier de recherche</span
+      ><a
+        href="./"
+        class="text-sm underline underline-offset-4 min-h-10 inline-flex items-center"
+        >Vue participant ↗</a
+      >
+    </header>
+    <main class="shell py-10 sm:py-14" id="main">
+      <section class="max-w-lg mx-auto py-10">
+        <p class="eyebrow mb-5">Accès chercheur</p>
+        <h1 class="text-4xl mb-5">Comprendre les adaptations.</h1>
+        <p class="note mb-7">
+          Consultez les paires figées, explorez les recettes sources et exportez
+          les réponses. Les scores du modèle ne sont jamais montrés aux
+          participants.
+        </p>
+        <form id="login" class="space-y-4">
+          <label class="label" for="token">Clé privée d’administration</label
+          ><input
+            id="token"
+            type="password"
+            class="field font-mono"
+            required
+            minlength="32"
+            autocomplete="off"
+          />
+          <p class="note">
+            Utilisez le fichier privé admin_token.txt de l’atelier. La clé reste
+            uniquement en mémoire dans cette page.
+          </p>
+          <button class="btn w-full">Ouvrir l’atelier →</button>
+        </form>
+      </section>
+    </main>
+    <div id="error" class="shell pb-5" role="alert"></div>
+    <footer class="shell py-6 border-t border-line note">
+      Modèle expérimental · Une reconstruction exacte vérifie la représentation,
+      pas la réussite en cuisine.
+    </footer>
+  </body>
+</html>

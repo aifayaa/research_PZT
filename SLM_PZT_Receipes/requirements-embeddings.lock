@@ -1,0 +1,9 @@
+# Runtime verified on 2026-07-15 for the semantic projection experiment.
+# The general requirements.txt currently describes a different environment;
+# this lock is the executable evidence boundary for V3.
+numpy==1.26.4
+scikit-learn==1.6.1
+sentence-transformers==3.0.1
+torch==2.8.0
+# Required before the 100k stage; not installed in the current V3 10k venv.
+faiss-cpu==1.10.0
