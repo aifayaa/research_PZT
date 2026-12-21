@@ -1,0 +1,16 @@
+{
+  "data": "/data",
+  "region": "eu-west-3",
+  "pool": "eu-west-3_REPLACE_ME",
+  "client": "REPLACE_ME",
+  "domain": "https://example.invalid",
+  "public_base_url": "https://example.invalid",
+  "admin_email": "operator@example.invalid",
+  "secret_arn": "arn:aws:secretsmanager:eu-west-3:123456789012:secret:replace-with-operator-secret",
+  "bucket": "replace-with-private-bucket",
+  "baseline": "/baseline/baseline-10k-a",
+  "verification": "/baseline/baseline-verification.json",
+  "seed_pool": "/baseline/pool-v1",
+  "research_controller": "Study controller",
+  "research_contact": "study-contact@example.invalid"
+}

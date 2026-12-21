@@ -1,0 +1,11 @@
+**/._*
+**/.DS_Store
+**/__pycache__
+**/*.pyc
+.git
+all_recipes*
+output_experiment
+node_modules
+venv
+myenv
+cache

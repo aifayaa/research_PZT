@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('pzt_experiment/web/assets/app.js','utf8');
+const ctx=vm.createContext({document:{querySelector:()=>({})},location:{pathname:'/'}});
+vm.runInContext(source.slice(0,source.lastIndexOf('start().catch')),ctx);
+vm.runInContext(`config={phases:['ingredients','full'],total_pairs:15,trial_order:'pair-major/1.0',technical_test:true,workload:{profile_min:7,profile_max:9,familiarity_min:24,familiarity_max:29}}`,ctx);
+assert.match(vm.runInContext('workloadNotice()',ctx),/7 à 9 questions/);
+assert.match(vm.runInContext('workloadNotice()',ctx),/24 à 29 questions finales/);
+let html=vm.runInContext(`ratingProgress({completed:9,total:30,phase:'full'})`,ctx);
+assert.match(html,/Comparaison 5 \/ 15/);assert.match(html,/Étape 2 \/ 2/);assert.match(html,/9 \/ 30 évaluations enregistrées/);
+assert.match(html,/exclu des analyses/);
+vm.runInContext('config.technical_test=false',ctx);
+assert.doesNotMatch(vm.runInContext(`ratingProgress({completed:29,total:30,phase:'full'})`,ctx),/Test technique/);
+assert.throws(()=>vm.runInContext(`ratingProgress({completed:30,total:30,phase:'full'})`,ctx));
+vm.runInContext('config.workload.familiarity_min=27;config.workload.familiarity_max=27',ctx);
+assert.match(vm.runInContext('workloadNotice()',ctx),/27 questions finales/);
+assert.doesNotMatch(source,/Toutes les questions affichées demandent une réponse/);
+console.log('PASS workload, progress, completion copy and QA separation');

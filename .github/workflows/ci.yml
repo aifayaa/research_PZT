@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest tests.test_pzt_core_canonicalize_ingredients tests.test_pzt_core_canonicalize_operations tests.test_pzt_levenshtein_contract tests.test_pzt_transfer_v2_corpus_runner
+        working-directory: SLM_PZT_Receipes
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+        working-directory: SLM_PZT_Receipes
+      - run: npm audit --audit-level=moderate
+        working-directory: SLM_PZT_Receipes
+      - run: npm run check && npm run build
+        working-directory: SLM_PZT_Receipes

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Votre session."
+    />
+    <title>Session</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="assets/icons.js" defer></script>
+    <script src="assets/app.js" defer></script>
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:block focus:p-4"
+      >Aller au contenu</a
+    >
+    <header
+      class="shell flex flex-wrap gap-4 items-center justify-between py-6 border-b border-line"
+    >
+      <a
+        href="./"
+        class="font-mono text-lg tracking-tight"
+        aria-label="Accueil de la session"
+        >Session</a
+      ><span class="eyebrow"></span
+      ><span id="mode" class="badge">Chargement</span>
+    </header>
+    <main id="main" class="shell py-10 sm:py-14">
+      <p class="note" role="status">Chargement…</p>
+    </main>
+    <div id="error" class="shell pb-4" role="alert" aria-live="assertive"></div>
+    <footer
+      class="shell py-6 border-t border-line flex flex-wrap gap-4 justify-between text-xs text-muted"
+    >
+      <span>Participation volontaire</span
+      ><span>Aucune cuisine à réaliser.</span>
+    </footer>
+  </body>
+</html>
