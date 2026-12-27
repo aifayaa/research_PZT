@@ -474,7 +474,12 @@ def create_cloud(config, store=None, provider=None):
             return {"public_study":public_study,"authenticated":False,"auth_mode":auth_mode,"participant_access":direct_access,"shared_access":bool(shared),"persistent_experience":store.persistent_experience,"controller":config.get("research_controller", ""),"contact":config.get("research_contact", "")}
         with store.db() as db:
             studies=[dict(r) for r in db.execute("SELECT s.id,s.state,s.closes_at FROM studies s JOIN grants g ON g.study=s.id WHERE g.sub=? ORDER BY (s.state='open') DESC,s.created DESC",(user["sub"],))]
-        return dict(public_study=public_study,authenticated=True,auth_mode=auth_mode,participant_access=direct_access,shared_access=bool(shared),persistent_experience=store.persistent_experience,shared_participant=user['sub'].startswith('shared-'),auth_kind=user.get('auth_kind','cognito'),email=user["email"],admin=user["admin"],recent=store.now()-user["authenticated_at"]<=300,csrf=user["csrf"],sessions=studies,controller=config.get('research_controller', ''),contact=config.get('research_contact', ''))
+        resume_study = None
+        if user.get("auth_kind") == "invitation" and public_study:
+            with store.db() as db:
+                if db.execute("SELECT 1 FROM direction_cohorts WHERE study=? AND predecessor=?", (public_study, user["study"])).fetchone():
+                    resume_study = user["study"]
+        return dict(resume_study=resume_study,public_study=public_study,authenticated=True,auth_mode=auth_mode,participant_access=direct_access,shared_access=bool(shared),persistent_experience=store.persistent_experience,shared_participant=user['sub'].startswith('shared-'),auth_kind=user.get('auth_kind','cognito'),email=user["email"],admin=user["admin"],recent=store.now()-user["authenticated_at"]<=300,csrf=user["csrf"],sessions=studies,controller=config.get('research_controller', ''),contact=config.get('research_contact', ''))
 
     @app.post("/auth/logout")
     def logout(request: Request):

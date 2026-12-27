@@ -192,6 +192,18 @@ class SharedAccess:
             self.open_study(study,qa_only)
             # Existing browser identity survives campaign rotation and lost participant cookie.
             member = db.execute('SELECT m.sub FROM shared_members m JOIN shared_campaigns c ON c.id=m.campaign JOIN accounts a ON a.sub=m.sub WHERE c.study=? AND m.browser_hash=? AND a.deleting=0', (study['id'],self.keyed(browser))).fetchone()
+            # A returning browser stays in its original public research cohort.
+            if not member and public_id is not None:
+                prior = db.execute(
+                    "SELECT m.sub,c.study FROM direction_cohorts n JOIN direction_cohorts p ON p.study=n.predecessor "
+                    "JOIN shared_campaigns c ON c.id=p.campaign JOIN shared_members m ON m.campaign=c.id "
+                    "JOIN accounts a ON a.sub=m.sub WHERE n.campaign=? AND m.browser_hash=? AND a.deleting=0",
+                    (public_id, self.keyed(browser)),
+                ).fetchone()
+                if prior:
+                    member = prior
+                    study = db.execute("SELECT * FROM studies WHERE id=?", (prior["study"],)).fetchone()
+                    self.open_study(study, qa_only)
             if member:
                 sub = member['sub']
                 invitation = db.execute('SELECT hash FROM direct_invitations WHERE sub=? AND redeemed=1 AND revoked=0 AND enabled=1', (sub,)).fetchone()
