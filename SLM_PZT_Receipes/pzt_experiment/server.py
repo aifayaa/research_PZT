@@ -602,8 +602,12 @@ def create_app(
         recipes = {}
         if item is not None:
             return row, recipes
+        # The original example questionnaire visits displayed B before A.
+        # Keep that order when the explanatory roles of the recipes are reversed.
+        roles = (protocol.get("task") or {}).get("presentation_roles")
+        order = (roles["B"], roles["A"]) if example_journey and roles else ("source", "target")
         for pair_id in protocol["lists"][session["list_index"]]:
-            for role in ("source", "target"):
+            for role in order:
                 recipe = stimuli[pair_id][role]
                 recipes.setdefault(recipe["recipe_id"], recipe)
         return row, recipes

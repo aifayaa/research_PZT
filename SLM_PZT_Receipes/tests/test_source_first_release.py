@@ -81,7 +81,8 @@ class SourceFirstReleaseTests(unittest.TestCase):
                         break
                     result = fresh.post(api+"responses", json=dict(trial_id=trial["trial_id"],rating=3,confidence=5), headers=headers)
                     self.assertEqual(result.status_code, 200, result.text)
-                remembered = fresh.get(api+"questionnaire").json()["recipes"][0]["recipe_id"]
+                familiarity_ids = [r["recipe_id"] for r in fresh.get(api+"questionnaire").json()["recipes"]]
+                remembered = familiarity_ids[0]
                 result = fresh.post(api+"questionnaire/familiarity", json=dict(recipe_id=remembered,answer="never"), headers=headers)
                 self.assertEqual(result.status_code, 200, result.text)
             with TestClient(app, base_url=BASE) as admin:
@@ -93,7 +94,13 @@ class SourceFirstReleaseTests(unittest.TestCase):
                     exported = admin.get("/etudes/"+sid+"/api/admin/export?format=csv")
                     csv_rows = list(csv.DictReader(io.StringIO(exported.text)))
                     self.assertEqual({r["campaign_id"] for r in csv_rows}, {campaign})
+                    if sid == source:
+                        old_pairs = {p["pair_id"]:p for p in data["stimuli"]}
+                        original_lists = data["protocol"]["lists"]
                     if sid == target:
+                        assigned = original_lists[data["sessions"][0]["list_index"]]
+                        original_order = dict.fromkeys(old_pairs[p][r]["recipe_id"] for p in assigned for r in ("source","target"))
+                        self.assertEqual(familiarity_ids, list(original_order))
                         for role in ("source","target"):
                             for item in csv_rows:
                                 self.assertEqual(item["familiarity_"+role], "never" if item[role+"_recipe_id"] == remembered else "")
