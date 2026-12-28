@@ -72,6 +72,10 @@ def prepare(root, config, source, expected_protocol, expected_instrument, govern
         old_campaign = campaigns[0]
         if old_campaign["expires"] <= store.now():
             raise ValueError("The historical campaign has expired")
+    opening_path = root / "research-opening.json"
+    previous_opening = read_json(opening_path)
+    if previous_opening["target"] != source or previous_opening["public_campaign"] != old_campaign["id"]:
+        raise ValueError("The live research release receipt does not match the source campaign")
     readiness = inspect(config, draft, governance, study["closes_at"])
     if not readiness["ready"]:
         raise ValueError(str(readiness["blockers"]))
@@ -111,7 +115,12 @@ def prepare(root, config, source, expected_protocol, expected_instrument, govern
     atomic_json(workspace / "versions.json", catalog)
     receipt = dict(source=source, target=target, original_campaign=old_campaign["id"], campaign=campaign["id"],
                    previous_manifest=manifest, source_counts=counts, protocol_hash=new["protocol_hash"], comparison=comparison)
+    receipt["previous_opening"] = previous_opening
     atomic_json(target_folder / "source-first-receipt.json", receipt)
+    atomic_json(opening_path, dict(source=source, target=target, protocol_hash=new["protocol_hash"],
+                                  research_sessions=0, research_responses=0, public_campaign=campaign["id"],
+                                  closes_at=study["closes_at"], retention_years=governance["retention_years"],
+                                  qa_data_imported=False, readiness=readiness))
     return receipt
 
 
