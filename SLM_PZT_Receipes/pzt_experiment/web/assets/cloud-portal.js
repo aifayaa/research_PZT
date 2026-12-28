@@ -105,7 +105,7 @@ async function sharedEntry(user,showCode=false){
  const privateEntry=new URLSearchParams(location.search).get('acces')==='code';
  const endpoint=privateEntry?'/participer/code':'/participer/acces';
  document.title='Participer à l’étude';
- const session=user.auth_kind==='invitation'?user.sessions.find(s=>s.state==='open'&&(privateEntry||!user.public_study||s.id===(user.resume_study||user.public_study))):null;
+ const session=user.auth_kind==='invitation'?user.sessions.find(s=>s.state==='open'&&(privateEntry||!user.public_study||s.id===user.public_study)):null;
  if(session&&!showCode){
   const state=await call(`/etudes/${encodeURIComponent(session.id)}/api/config`);
   if(typeof state.participation_complete!=='boolean')throw Error('État de participation indisponible. Rechargez la page.');

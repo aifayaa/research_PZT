@@ -15,7 +15,7 @@ Source-first freezes reverse the ordered pair before scoring. The historic recip
      --expected-instrument "$SOURCE_INSTRUMENT_HASH" --governance "$APPROVED_GOVERNANCE"
    ```
 
-4. Inspect the new version's source-first receipt. Verify original scientific rows and protocol against the snapshot, check SQLite integrity, and verify an empty new response database. Exercise both mounted studies on a disposable rehearsal copy. Check that the one public admission campaign points to the new study and the original study resumes.
+4. Inspect the new version's source-first receipt. Verify original scientific rows and protocol against the snapshot, check SQLite integrity, and verify an empty new response database. Exercise both mounted studies on a disposable rehearsal copy. Check that the one public admission campaign points to the new study and the original study rejects participant reads and submissions. With the original browser, verify fresh admission, consent and zero progress on the new study. Historical data remain available in the separate restricted export.
 5. After authorized cutover, check the public entry and the first genuine response through the restricted export. Confirm study, campaign, direction, recipe IDs and phase. Once any new participation has occurred, reconcile writes before rollback. Never restore an old snapshot over later responses.
 
 ## Analysis

@@ -1,6 +1,8 @@
-"""Cross-cohort resumption, admission and scientific export regression."""
+"""Historical session closure, admission and scientific export regression."""
 import csv
 import io
+import secrets
+from unittest.mock import Mock, patch
 import unittest
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
@@ -11,7 +13,7 @@ from pzt_experiment.example_summary import summarize
 from pzt_experiment.cloud import BASE, PARTICIPANT_COOKIE, create_cloud
 from pzt_experiment.configuration import SOURCE_FIRST_QUESTION
 from pzt_experiment.io import read_json, write_json, digest, instrument_hash
-from pzt_experiment.shared_access import SharedAccess
+from pzt_experiment.shared_access import BROWSER_COOKIE, SharedAccess
 from tests.test_chart_research_release import fixture
 from tests import test_pzt_shared_access
 
@@ -35,7 +37,8 @@ class SourceFirstReleaseTests(unittest.TestCase):
             old = research_release.prepare(f.data, f.store, f.config, qa, governance,
                                            (datetime.now(timezone.utc)+timedelta(days=30)).isoformat(), digest(draft))
             source = old["target"]
-            old_login = access.join_public(old["public_campaign"], "returning-browser", "", False)
+            browser_id = secrets.token_urlsafe(32)
+            old_login = access.join_public(old["public_campaign"], browser_id, "", False)
             host = urlparse(BASE).hostname
 
             def participant(app, login):
@@ -61,13 +64,30 @@ class SourceFirstReleaseTests(unittest.TestCase):
             receipt = source_first_release.prepare(f.data, f.config, source, old["protocol_hash"], instrument_hash(), governance)
             target = receipt["target"]
             app = create_cloud(f.config, f.store, f.provider)
-            recovered = access.join_public(receipt["campaign"], "returning-browser", "", False)
-            self.assertEqual(recovered["study"], source)
-            with participant(app, recovered) as returning:
-                self.assertEqual(returning.get("/api/account?participant=1").json()["resume_study"], source)
-                state = returning.get("/etudes/"+source+"/api/trial").json()
-                self.assertEqual((state["completed"],state["phase"]), (1,"full"))
-                self.assertEqual(returning.get("/etudes/"+target+"/api/config").status_code,403)
+            with participant(app, old_login) as returning:
+                returning.cookies.set(BROWSER_COOKIE, browser_id, domain=host, path="/")
+                account = returning.get("/api/account?participant=1").json()
+                self.assertEqual(account["public_study"], target)
+                self.assertTrue(all(s["state"] == "closed" for s in account["sessions"] if s["id"] == source))
+                headers = {"Origin": BASE, "X-Chart-CSRF": account["csrf"]}
+                old_api = "/etudes/"+source+"/api/"
+                self.assertEqual(returning.get(old_api+"trial").status_code, 403)
+                self.assertEqual(returning.post(old_api+"responses", json={}, headers=headers).status_code, 403)
+                self.assertEqual(returning.get("/participer").status_code, 200)
+                config = returning.get("/participer/acces").json()
+                self.assertEqual(config["campaign"], receipt["campaign"])
+                def admit(proof):
+                    return returning.post("/participer/acces", json={"campaign":config["campaign"],"proof":proof}, headers=headers)
+                self.assertNotEqual(admit("").status_code, 200)
+                verified = dict(success=True, hostname=f.config["shared_access"]["hostname"], action="chart_join", cdata=config["cdata"])
+                with patch("pzt_experiment.shared_access.httpx.post", return_value=Mock(json=lambda:verified)):
+                    admitted = admit(secrets.token_urlsafe(32))
+                self.assertEqual(admitted.status_code, 200, admitted.text)
+                self.assertEqual(admitted.json()["url"], "/etudes/"+target+"/")
+                state = returning.get("/etudes/"+target+"/api/config").json()
+                self.assertFalse(state["has_session"])
+                self.assertEqual(state["question"], SOURCE_FIRST_QUESTION)
+                self.assertEqual(returning.get(old_api+"trial").status_code, 403)
             new = access.join_public(receipt["campaign"], "new-browser", "", False)
             self.assertEqual(new["study"], target)
             with participant(app, new) as fresh:

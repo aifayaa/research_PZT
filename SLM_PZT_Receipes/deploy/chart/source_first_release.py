@@ -98,6 +98,7 @@ def prepare(root, config, source, expected_protocol, expected_instrument, govern
     create_app(new_pool, target_folder / "responses.sqlite3", config["secret"], baseline=Path(config["baseline"]),
                mode="experiment", governance=dict(governance, retention_days=1096), cloud=store)
     access.close("deployment-operator", old_campaign["id"])
+    store.set_study_state("deployment-operator", source, "closed")
     campaign = access.create("deployment-operator", dict(study=target, days=None, capacity=None, public_entry=True), False)
     with store.db() as db:
         db.execute("UPDATE shared_campaigns SET expires=? WHERE id=?", (old_campaign["expires"], campaign["id"]))
