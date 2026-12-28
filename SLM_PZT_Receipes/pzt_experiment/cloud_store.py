@@ -34,6 +34,7 @@ class CloudStore:
             CREATE TABLE IF NOT EXISTS logins(hash TEXT PRIMARY KEY, sub TEXT NOT NULL, tokens TEXT NOT NULL, expires REAL NOT NULL, csrf TEXT NOT NULL, mfa_verified INTEGER NOT NULL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS oauth(hash TEXT PRIMARY KEY, payload TEXT NOT NULL, expires REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS studies(id TEXT PRIMARY KEY, kind TEXT NOT NULL, state TEXT NOT NULL, closes_at TEXT, governance TEXT NOT NULL, created REAL NOT NULL);
+            CREATE TABLE IF NOT EXISTS direction_cohorts(study TEXT PRIMARY KEY REFERENCES studies(id), campaign TEXT NOT NULL UNIQUE, predecessor TEXT UNIQUE REFERENCES studies(id));
             CREATE TABLE IF NOT EXISTS study_successors(source TEXT PRIMARY KEY REFERENCES studies(id), successor TEXT NOT NULL UNIQUE REFERENCES studies(id));
             CREATE TABLE IF NOT EXISTS invitations(hash TEXT PRIMARY KEY, study TEXT NOT NULL, expires REAL NOT NULL, redeemed_by TEXT, revoked INTEGER NOT NULL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS grants(sub TEXT NOT NULL, study TEXT NOT NULL, PRIMARY KEY(sub,study));

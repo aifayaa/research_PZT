@@ -35,6 +35,15 @@ EXAMPLE_TASK_PAIR_BLOCKED = {
     "sequence": "Pour chaque comparaison, vous verrez d’abord le nom et les ingrédients des deux recettes. Après une première évaluation, leurs étapes de préparation seront ajoutées. Vous évaluerez alors une seconde fois la même comparaison avant de passer aux deux recettes suivantes.",
 }
 
+SOURCE_FIRST_QUESTION = "La recette A serait-elle un bon exemple pour expliquer à quelqu’un comment réaliser la recette B ?"
+SOURCE_FIRST_TASK = {
+    **EXAMPLE_TASK_PAIR_BLOCKED,
+    "version": "explanatory-example-fr/3.0",
+    "presentation_roles": {"A": "source", "B": "target"},
+    "instructions": "Imaginez que vous souhaitez expliquer à quelqu’un comment réaliser la recette B. Vous envisagez de partir de la recette A et d’expliquer les ingrédients ou les étapes à modifier. Jugez si la recette A serait un bon exemple pour cette explication.",
+    "example": "Par exemple, vous savez préparer une tarte aux pommes (recette A). Serait-ce un bon point de départ pour expliquer à quelqu’un comment préparer une tarte Tatin (recette B) ?",
+}
+
 
 class Settings(Record):
     title: str = Field(default="Adaptation de recettes", min_length=1, max_length=120)
@@ -111,6 +120,7 @@ class Translation(Record):
 
 class Draft(Record):
     schema_version: Literal["pzt-editable/2.0"] = "pzt-editable/2.0"
+    source_first: bool = False
     settings: Settings = Field(default_factory=Settings)
     pairs: List[PairChoice] = Field(min_length=3, max_length=3000)
     translations: Dict[str, Translation] = Field(default_factory=dict)
@@ -205,6 +215,9 @@ def freeze(value, baseline, verification, output, *, reason, parent=None):
             for v in read_lines(baseline / "detailed_recipes.jsonl")
         )
     }
+    if draft.source_first and (draft.journey != "example-v4" or draft.settings.phases != ["ingredients", "full"]):
+        raise ValueError("Source-first presentation requires the two-phase example task")
+    original_ids = {}
     stimuli, originals, evidence = [], [], []
     for choice in choices:
         if choice.source_id not in recipes or choice.target_id not in recipes:
@@ -215,6 +228,9 @@ def freeze(value, baseline, verification, output, *, reason, parent=None):
                 + choice.target_id
             )
         a, b = recipes[choice.source_id], recipes[choice.target_id]
+        original_id = digest([a.recipe_id, b.recipe_id])[:20]
+        if draft.source_first:
+            a, b = b, a
         if not eligible(a) or not eligible(b) or not distinct(a, b):
             raise ValueError(
                 "Paire non admissible selon les règles du modèle : "
@@ -229,6 +245,7 @@ def freeze(value, baseline, verification, output, *, reason, parent=None):
                 "La paire doit comporter un changement et une reconstruction exacte."
             )
         pair_id = digest([a.recipe_id, b.recipe_id])[:20]
+        original_ids[pair_id] = original_id
         original = dict(pair_id=pair_id)
         shown = dict(pair_id=pair_id)
         for role, recipe in (("source", a), ("target", b)):
@@ -288,7 +305,7 @@ def freeze(value, baseline, verification, output, *, reason, parent=None):
     rng = random.Random(s.seed)
     per_group = s.pairs_per_participant // 3
     for bucket in BUCKETS:
-        ids = sorted(e["pair_id"] for e in evidence if e["bucket"] == bucket)
+        ids = sorted((e["pair_id"] for e in evidence if e["bucket"] == bucket), key=original_ids.__getitem__)
         rng.shuffle(ids)
         for i, row in enumerate(lists):
             row.extend(ids[i * per_group : (i + 1) * per_group])
@@ -313,6 +330,8 @@ def freeze(value, baseline, verification, output, *, reason, parent=None):
         task=(EXAMPLE_TASK_PAIR_BLOCKED if pair_blocked else EXAMPLE_TASK) if draft.journey == "example-v4" else None,
         primary_outcome="full_phase_example_suitability_mean_rating" if draft.journey == "example-v4" else "full_phase_pair_mean_rating",
     ).model_dump()
+    if draft.source_first:
+        protocol.update(version="pzt-human-ratings/4.3.0", question=SOURCE_FIRST_QUESTION, task=SOURCE_FIRST_TASK)
     output.mkdir(parents=True)
     files = {
         "stimuli.json": stimuli,

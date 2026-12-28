@@ -602,8 +602,12 @@ def create_app(
         recipes = {}
         if item is not None:
             return row, recipes
+        # The original example questionnaire visits displayed B before A.
+        # Keep that order when the explanatory roles of the recipes are reversed.
+        roles = (protocol.get("task") or {}).get("presentation_roles")
+        order = (roles["B"], roles["A"]) if example_journey and roles else ("source", "target")
         for pair_id in protocol["lists"][session["list_index"]]:
-            for role in ("source", "target"):
+            for role in order:
                 recipe = stimuli[pair_id][role]
                 recipes.setdefault(recipe["recipe_id"], recipe)
         return row, recipes
@@ -674,12 +678,31 @@ def create_app(
             row["profile"] = json.loads(row["profile"])
             row['evaluations_recorded'] = counts[row['participant_id']]
             row['participation_complete'] = complete_participation(counts[row['participant_id']], trial_total, bool(questionnaire), profiles_by_id.get(row['participant_id']))
+        cohort = {}
+        if example_journey and cloud:
+            with cloud.db() as identity:
+                record = identity.execute("SELECT campaign FROM direction_cohorts WHERE study=?", (study_id,)).fetchone()
+                if record:
+                    cohort["campaign_id"] = record["campaign"]
+        roles = (protocol.get("task") or {}).get("presentation_roles")
+        if roles:
+            cohort.update(study_id=study_id, task_version=protocol["task"]["version"],
+                          question=protocol["question"], direction="A_to_B" if roles["A"] == "source" else "B_to_A")
         for row in responses:
+            if roles:
+                pair = stimuli[row["pair_id"]]
+                familiar = profiles_by_id.get(row["participant_id"], {}).get("familiarity", {})
+                row.update(cohort, recipe_a_id=pair[roles["A"]]["recipe_id"], recipe_b_id=pair[roles["B"]]["recipe_id"])
+                for role in ("source", "target"):
+                    recipe_id = pair[role]["recipe_id"]
+                    row[role + "_recipe_id"] = recipe_id
+                    row["familiarity_" + role] = familiar.get(recipe_id)
             row.pop("response_json")
             row["elapsed_ms"] = round((row["submitted_at"] - row["opened_at"]) * 1000)
         return {
             "schema": "pzt-export/2.0" if questionnaire else "pzt-export/1.0",
             "exported_at": now(),
+            **({"cohort": cohort} if roles else {}),
             "privacy": {
                 "classification": "pseudonymized",
                 "anonymous": False,

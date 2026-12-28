@@ -155,6 +155,13 @@ def create_cloud(config, store=None, provider=None):
             if path == "/internal/maintenance":
                 if not request.client or request.client.host not in ("127.0.0.1", "::1") or not secrets.compare_digest(request.headers.get("x-chart-ops", ""), config["secret"]):
                     raise HTTPException(404, "Ressource introuvable.")
+            # Keep bookmarked participant entry links usable after a direction change.
+            entry = re.fullmatch(r"/etudes/([a-zA-Z0-9-]+)/?", path)
+            if entry and request.method in ("GET", "HEAD"):
+                with store.db() as db:
+                    retired = db.execute("SELECT 1 FROM direction_cohorts WHERE predecessor=?", (entry[1],)).fetchone()
+                if retired:
+                    return RedirectResponse("/participer", status_code=303)
             # The public home always leads to participants, even if team identity is unavailable.
             cookie = None if path == "/" else request.cookies.get(COOKIE)
             user = None
