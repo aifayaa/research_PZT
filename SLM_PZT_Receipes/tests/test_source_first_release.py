@@ -70,6 +70,8 @@ class SourceFirstReleaseTests(unittest.TestCase):
                 self.assertEqual(account["public_study"], target)
                 self.assertTrue(all(s["state"] == "closed" for s in account["sessions"] if s["id"] == source))
                 headers = {"Origin": BASE, "X-Chart-CSRF": account["csrf"]}
+                bookmark = returning.get("/etudes/"+source+"/", follow_redirects=False)
+                self.assertEqual((bookmark.status_code, bookmark.headers["location"]), (303, "/participer"))
                 old_api = "/etudes/"+source+"/api/"
                 self.assertEqual(returning.get(old_api+"trial").status_code, 403)
                 self.assertEqual(returning.post(old_api+"responses", json={}, headers=headers).status_code, 403)
